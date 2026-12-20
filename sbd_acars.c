@@ -677,8 +677,10 @@ static void acars_parse_libacars(const uint8_t *data, int len, int ul,
         char adsc_flt[10] = {0};
         char oooi_str[8] = {0};
 
-        /* Walk ADS-C proto tree for exact position, altitude, flight ID */
-        la_proto_node *an = la_proto_tree_find_adsc(tree);
+        /* Walk ADS-C proto tree for exact position, altitude, flight ID.
+         * Reports are aircraft-to-ground only: in ground-to-air messages
+         * tags 7/9/10/18/19 are contract requests with other structures. */
+        la_proto_node *an = ul ? la_proto_tree_find_adsc(tree) : NULL;
         if (an && an->data) {
             la_adsc_msg_t *am = (la_adsc_msg_t *)an->data;
             if (!am->err && am->tag_list) {
